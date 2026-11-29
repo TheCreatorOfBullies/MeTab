@@ -1,4 +1,4 @@
-import { Clock, Home, Search, Settings as SettingsIcon } from 'lucide-react';
+import { Clock, Disc3, Home, Search, Settings as SettingsIcon } from 'lucide-react';
 import { useAppContext } from '../../context/AppContext.jsx';
 import { navigate, useHashRoute } from '../../utils/router.js';
 
@@ -12,6 +12,7 @@ export default function BottomNav() {
   const items = [
     { name: 'feed', label: t('nav.home'), icon: Home, path: '/feed' },
     { name: 'search', label: t('nav.search'), icon: Search, path: '/search' },
+    { name: 'player', label: t('nav.player'), icon: Disc3, path: '/player' },
     { name: 'history', label: t('nav.history'), icon: Clock, path: '/history' },
     { name: 'settings', label: t('nav.settings'), icon: SettingsIcon, path: '/settings' },
   ];

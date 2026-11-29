@@ -1,12 +1,12 @@
-import { Clock, Home, Radio, Settings as SettingsIcon } from 'lucide-react';
+import { Clock, Disc3, Film, History, Home, ListMusic, Radio, Settings as SettingsIcon } from 'lucide-react';
 import { useAppContext } from '../../context/AppContext.jsx';
-import { navigate } from '../../utils/router.js';
+import { navigate, useHashRoute } from '../../utils/router.js';
+import { CATEGORIES } from '../../services/categories.js';
 import { providers } from '../../services/providers/index.js';
-import { useHashRoute } from '../../utils/router.js';
 
 /**
- * Боковая навигация (дисплей ≥ 900 px). На маленьких экранах
- * заменяется BottomNav, а список источников переезжает в ленту.
+ * Боковая навигация (дисплей ≥ 900 px): разделы, категории и список
+ * хостингов. На маленьких экранах заменяется BottomNav.
  */
 export default function Sidebar() {
   const { t } = useAppContext();
@@ -14,7 +14,9 @@ export default function Sidebar() {
 
   const navItems = [
     { name: 'feed', label: t('nav.home'), icon: Home, path: '/feed' },
-    { name: 'history', label: t('nav.history'), icon: Clock, path: '/history' },
+    { name: 'watchlater', label: t('nav.watchlater'), icon: Clock, path: '/watchlater' },
+    { name: 'history', label: t('nav.history'), icon: History, path: '/history' },
+    { name: 'player', label: t('nav.player'), icon: Disc3, path: '/player' },
     { name: 'settings', label: t('nav.settings'), icon: SettingsIcon, path: '/settings' },
   ];
 
@@ -36,7 +38,36 @@ export default function Sidebar() {
             </button>
           );
         })}
+        <button
+          type="button"
+          className={`sidebar__item ${route.name === 'player' && route.params?.view === 'library' ? 'sidebar__item--active' : ''}`}
+          onClick={() => navigate('/player', { view: 'library' })}
+        >
+          <ListMusic size={20} />
+          <span>{t('nav.media')}</span>
+        </button>
       </nav>
+
+      <div className="sidebar__section">
+        <h2 className="sidebar__heading">
+          <Film size={16} /> {t('nav.categories')}
+        </h2>
+        <div className="sidebar__sources">
+          {CATEGORIES.map((cat) => (
+            <button
+              key={cat.id}
+              type="button"
+              className="sidebar__source"
+              onClick={() => navigate('/feed', { cat: cat.id })}
+            >
+              <span className="provider-badge" style={{ background: 'var(--bg-active)', color: 'var(--text-dim)' }}>
+                {t(cat.labelKey).slice(0, 2)}
+              </span>
+              <span>{t(cat.labelKey)}</span>
+            </button>
+          ))}
+        </div>
+      </div>
 
       <div className="sidebar__section">
         <h2 className="sidebar__heading">
@@ -47,13 +78,14 @@ export default function Sidebar() {
             <button
               key={p.id}
               type="button"
-              className="sidebar__source"
+              className={`sidebar__source ${!p.enabled ? 'sidebar__source--disabled' : ''}`}
               title={p.name}
               style={{ '--badge-accent': p.accent }}
               onClick={() => navigate('/search', { q: p.name })}
             >
               <span className="provider-badge">{p.badge}</span>
               <span>{p.name}</span>
+              {!p.enabled && <span className="sidebar__source-off">не подключён</span>}
             </button>
           ))}
         </div>

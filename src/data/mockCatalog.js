@@ -1,15 +1,17 @@
 /**
  * Демо-каталог видео.
  *
- * Это место, где в реальном проекте лежат данные, полученные от провайдеров
- * хостингов (см. src/services/providers/). Пока храним статичный набор, чтобы
- * искать, формировать ленту и воспроизводить видео без бэкенда.
+ * В production каталог пуст: видео приходят от провайдеров
+ * (src/services/providers/) через серверные прокси (api/*.js).
+ * Каталог используется только в локальном dev-режиме (Vite), чтобы
+ * проверять UI без сети, и если все провайдеры недоступны.
  *
  * Поле `playback` описывает, как плеер должен разыграть ролик:
  *  - { type: 'mp4', url }   — прямой файл, воспроизводится без рекламы
  *  - { type: 'hls', url }   — поток m3u8, через hls.js
- *  - { type: 'proxy', url } — поток, который нужно прогонять через наш прокси
- *                              (api/stream.js), если хостинг отдаёт с CORS
+ *  - { type: 'proxy', url } — поток, прогоняемый через /api/stream
+ *
+ * Каждое видео имеет категорию (category): entertainment / movies / music / other.
  */
 
 const SAMPLE = 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/';
@@ -21,6 +23,7 @@ export const videos = [
     provider: 'youtube',
     title: 'Большой кексон: чтение кода на утро',
     author: 'Кино Машина',
+    category: 'entertainment',
     duration: 612,
     views: 1284000,
     daysAgo: 2,
@@ -31,6 +34,7 @@ export const videos = [
     provider: 'youtube',
     title: 'Обзор нового смартфона: честный тест на батарею',
     author: 'TechReview Ru',
+    category: 'entertainment',
     duration: 934,
     views: 842000,
     daysAgo: 5,
@@ -41,6 +45,7 @@ export const videos = [
     provider: 'youtube',
     title: 'Топ-10 фильмов 2025 года, которые стоит посмотреть',
     author: 'Кино Машина',
+    category: 'movies',
     duration: 1450,
     views: 3100000,
     daysAgo: 9,
@@ -49,8 +54,9 @@ export const videos = [
   {
     id: 'yt-004',
     provider: 'youtube',
-    title: 'Как я шутил над интервью с основателем студии',
+    title: 'Прохождение новой игры: финальный бой',
     author: 'GameLab',
+    category: 'entertainment',
     duration: 760,
     views: 512000,
     daysAgo: 14,
@@ -61,6 +67,7 @@ export const videos = [
     provider: 'youtube',
     title: 'Документал: история космической программы',
     author: 'Документальный мир',
+    category: 'other',
     duration: 2100,
     views: 990000,
     daysAgo: 21,
@@ -71,10 +78,22 @@ export const videos = [
     provider: 'youtube',
     title: 'Прогулка по ночному городу на вертолёте',
     author: 'Путешествия с Анной',
+    category: 'other',
     duration: 540,
     views: 430000,
     daysAgo: 30,
     playback: { type: 'mp4', url: SAMPLE + 'ForBiggerJoyrides.mp4' },
+  },
+  {
+    id: 'yt-007',
+    provider: 'youtube',
+    title: 'Официальный клип: Летний дождь',
+    author: 'Музыкальный архив',
+    category: 'music',
+    duration: 248,
+    views: 8900000,
+    daysAgo: 4,
+    playback: { type: 'mp4', url: SAMPLE + 'ForBiggerMeltdowns.mp4' },
   },
 
   // ───────────────────────── RuTube ─────────────────────────
@@ -83,6 +102,7 @@ export const videos = [
     provider: 'rutube',
     title: 'Трейлер сериала «Станция ночей»',
     author: 'Кино Машина',
+    category: 'movies',
     duration: 185,
     views: 2210000,
     daysAgo: 1,
@@ -93,6 +113,7 @@ export const videos = [
     provider: 'rutube',
     title: 'Концерт в московском зале: полная запись',
     author: 'Музыкальный архив',
+    category: 'music',
     duration: 4820,
     views: 780000,
     daysAgo: 7,
@@ -103,6 +124,7 @@ export const videos = [
     provider: 'rutube',
     title: 'Уроки гитары для начинающих',
     author: 'Музыкальный архив',
+    category: 'music',
     duration: 1320,
     views: 340000,
     daysAgo: 18,
@@ -113,10 +135,22 @@ export const videos = [
     provider: 'rutube',
     title: 'Документальный фильм о снежных горах',
     author: 'Документальный мир',
+    category: 'other',
     duration: 3300,
     views: 610000,
     daysAgo: 40,
     playback: { type: 'hls', url: 'https://test-streams.mux.dev/test_001/stream.m3u8' },
+  },
+  {
+    id: 'rt-005',
+    provider: 'rutube',
+    title: 'Трек «За окном»: официальный клип',
+    author: 'Музыкальный архив',
+    category: 'music',
+    duration: 213,
+    views: 1450000,
+    daysAgo: 10,
+    playback: { type: 'mp4', url: SAMPLE + 'TearsOfSteel.mp4' },
   },
 
   // ───────────────────────── VK Video ─────────────────────────
@@ -125,6 +159,7 @@ export const videos = [
     provider: 'vk',
     title: 'Смешные коты: подборка на 5 минут',
     author: 'Добрые новости',
+    category: 'entertainment',
     duration: 320,
     views: 4200000,
     daysAgo: 3,
@@ -135,6 +170,7 @@ export const videos = [
     provider: 'vk',
     title: 'Мастер-класс по рисованию акварелью',
     author: 'Художница Олена',
+    category: 'other',
     duration: 1750,
     views: 270000,
     daysAgo: 11,
@@ -145,6 +181,7 @@ export const videos = [
     provider: 'vk',
     title: 'Готовим пасту карбонара: простой рецепт',
     author: 'Кухня без затрат',
+    category: 'other',
     duration: 410,
     views: 1950000,
     daysAgo: 16,
@@ -155,10 +192,22 @@ export const videos = [
     provider: 'vk',
     title: 'Обзор авто: тест-драйв за один день',
     author: 'TechReview Ru',
+    category: 'entertainment',
     duration: 880,
     views: 620000,
     daysAgo: 25,
     playback: { type: 'mp4', url: SAMPLE + 'WeAreGoingOnBullrun.mp4' },
+  },
+  {
+    id: 'vk-005',
+    provider: 'vk',
+    title: 'Клип «Ночные огни» — официальная премьера',
+    author: 'Музыкальный архив',
+    category: 'music',
+    duration: 236,
+    views: 5600000,
+    daysAgo: 6,
+    playback: { type: 'mp4', url: SAMPLE + 'WhatCarCanYouGetForAGrand.mp4' },
   },
 
   // ───────────────────────── OK (Одноклассники) ─────────────────────────
@@ -167,6 +216,7 @@ export const videos = [
     provider: 'ok',
     title: 'Утренняя зарядка: 15 минут для бодрости',
     author: 'Спортивный клуб',
+    category: 'other',
     duration: 900,
     views: 150000,
     daysAgo: 6,
@@ -177,6 +227,7 @@ export const videos = [
     provider: 'ok',
     title: 'Крафтовое пиво: процесс производства',
     author: 'Ручная работа',
+    category: 'other',
     duration: 1240,
     views: 98000,
     daysAgo: 33,
@@ -189,6 +240,7 @@ export const videos = [
     provider: 'patreon',
     title: 'Эксклюзив: закулисье студии анимации',
     author: 'Digital Frontier',
+    category: 'entertainment',
     duration: 2100,
     views: 45000,
     daysAgo: 8,
@@ -199,18 +251,20 @@ export const videos = [
     provider: 'patreon',
     title: 'Лекции по дизайну интерфейсов, битва 1',
     author: 'Digital Frontier',
+    category: 'other',
     duration: 3600,
     views: 32000,
     daysAgo: 19,
     playback: { type: 'mp4', url: SAMPLE + 'ElephantsDream.mp4' },
   },
 
-  // ───────────────────────── Открытые хостинги (сериалы/фильмы) ─────────────────────────
+  // ───────────────────────── Открытые хостинги (фильмы/сериалы) ─────────────────────────
   {
     id: 'h-001',
     provider: 'hosting',
     title: 'Сериал «Станция ночей», 1 сезон, 1 серия',
     author: 'Кино Машина',
+    category: 'movies',
     duration: 2730,
     views: 5400000,
     daysAgo: 4,
@@ -221,6 +275,7 @@ export const videos = [
     provider: 'hosting',
     title: 'Фильм «Последний рейс» в хорошем качестве',
     author: 'Кино Машина',
+    category: 'movies',
     duration: 5400,
     views: 8900000,
     daysAgo: 12,
@@ -231,6 +286,7 @@ export const videos = [
     provider: 'hosting',
     title: 'Аниме-сериал «Звёздный берег», 1 серия',
     author: 'AnimeLab',
+    category: 'movies',
     duration: 1440,
     views: 1230000,
     daysAgo: 20,
@@ -241,6 +297,7 @@ export const videos = [
     provider: 'hosting',
     title: 'Трейлер приключенческого фильма «Волчий тропе»',
     author: 'AnimeLab',
+    category: 'movies',
     duration: 150,
     views: 3400000,
     daysAgo: 28,

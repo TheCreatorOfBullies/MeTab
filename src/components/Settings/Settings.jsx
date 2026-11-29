@@ -3,8 +3,9 @@ import { useAppContext } from '../../context/AppContext.jsx';
 import { languages } from '../../i18n/index.js';
 
 /**
- * Настройки: язык интерфейса, тумблеры истории поиска и формирования ленты,
- * очистка истории просмотров и истории поиска.
+ * Настройки: язык интерфейса, тумблеры истории поиска, памяти запросов,
+ * формирования ленты и авто-сохранения в «Смотреть позже»,
+ * очистка истории просмотров, поиска и списка «Смотреть позже».
  */
 export default function Settings() {
   const {
@@ -13,8 +14,10 @@ export default function Settings() {
     updateSettings,
     clearWatchHistory,
     clearSearchHistory,
+    clearWatchLater,
     watchHistory,
     searchHistory,
+    watchLater,
   } = useAppContext();
 
   return (
@@ -55,6 +58,19 @@ export default function Settings() {
 
         <label className="settings__row">
           <div>
+            <div className="settings__row-title">{t('settings.persistSearch')}</div>
+            <div className="settings__row-hint">{t('settings.persistSearchHint')}</div>
+          </div>
+          <input
+            type="checkbox"
+            className="switch"
+            checked={settings.persistSearchResults}
+            onChange={(e) => updateSettings({ persistSearchResults: e.target.checked })}
+          />
+        </label>
+
+        <label className="settings__row">
+          <div>
             <div className="settings__row-title">{t('settings.formFeed')}</div>
             <div className="settings__row-hint">{t('settings.formFeedHint')}</div>
           </div>
@@ -63,6 +79,19 @@ export default function Settings() {
             className="switch"
             checked={settings.formFeed}
             onChange={(e) => updateSettings({ formFeed: e.target.checked })}
+          />
+        </label>
+
+        <label className="settings__row">
+          <div>
+            <div className="settings__row-title">{t('settings.autoWatchLater')}</div>
+            <div className="settings__row-hint">{t('settings.autoWatchLaterHint')}</div>
+          </div>
+          <input
+            type="checkbox"
+            className="switch"
+            checked={settings.autoWatchLater}
+            onChange={(e) => updateSettings({ autoWatchLater: e.target.checked })}
           />
         </label>
       </section>
@@ -82,6 +111,23 @@ export default function Settings() {
             onClick={clearWatchHistory}
           >
             <Eraser size={16} /> {t('settings.clearWatchHistory')}
+          </button>
+        </div>
+
+        <div className="settings__row">
+          <div>
+            <div className="settings__row-title">
+              {t('settings.clearWatchLater')}
+              {watchLater.length > 0 && <span className="settings__count">{watchLater.length}</span>}
+            </div>
+          </div>
+          <button
+            type="button"
+            className="btn btn--danger"
+            disabled={watchLater.length === 0}
+            onClick={clearWatchLater}
+          >
+            <Trash2 size={16} /> {t('settings.clearWatchLater')}
           </button>
         </div>
 
