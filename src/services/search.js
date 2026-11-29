@@ -1,12 +1,12 @@
 /**
  * Агрегатор поиска.
  *
- * Запрос пользователя посылается во ВСЕ провайдеры хостингов, результаты
- * объединяются, удаляются дубли и сортируются по релевантности.
+ * Запрос пользователя посылается во ВСЕ включённые провайдеры хостингов,
+ * результаты объединяются, удаляются дубли и сортируются по релевантности.
  *
- * Сейчас поиск работает синхронно над демо-каталогом. Когда провайдеры
- * переведены на реальные эндпоинты, достаточно оставить функцию async —
- * она уже зарезервирован под это, UI вызывает её через await.
+ * Ошибки провайдеров не прерывают поиск: нерабочий хостинг просто
+ * не даёт результатов. Если ВСЕ включённые провайдеры упали и результатов
+ * нуль, бросаем ошибку — UI покажет явное «не удалось получить результаты».
  */
 import { providers } from './providers/index.js';
 
@@ -21,21 +21,49 @@ export async function aggregateSearch(query, options = {}) {
   const q = (query || '').trim();
   if (!q) return [];
 
-  const seen = new Map();
+  const active = providers.filter((p) => p.enabled);
+  const results = [];
+  const errors = [];
 
-  for (const provider of providers) {
-    const results = provider.search(q);
-    for (const video of results) {
-      const key = dedupKey(video);
-      const existing = seen.get(key);
-      // При дубликате оставляем запись с бо́льшим коэффициентом релевантности
-      if (!existing || (video.score ?? 0) > (existing.score ?? 0)) {
-        seen.set(key, video);
+  await Promise.all(
+    active.map(async (provider) => {
+      try {
+        const found = await provider.search(q);
+        for (const video of found || []) results.push(video);
+      } catch (err) {
+        errors.push(`${provider.name}: ${err.message || 'error'}`);
       }
-    }
+    }),
+  );
+
+  const seen = new Map();
+  for (const video of results) {
+    const key = dedupKey(video);
+    const existing = seen.get(key);
+    if (!existing) seen.set(key, video);
   }
 
-  return [...seen.values()]
-    .sort((a, b) => (b.score ?? 0) - (a.score ?? 0) || b.views - a.views)
+  const merged = [...seen.values()];
+
+  if (merged.length === 0 && errors.length === active.length) {
+    throw new Error(`Все провайдеры недоступны: ${errors.join('; ')}`);
+  }
+
+  return merged
+    .sort((a, b) => b.views - a.views)
     .slice(0, MAX_RESULTS);
+}
+
+/**
+ * Разрешает воспроизведение для ролика провайдера.
+ * Используется на странице просмотра: подхватывает прямой поток
+ * из хостинга и отдаёт его нашему плееру.
+ */
+export async function resolvePlayback(video) {
+  const provider = providers.find((p) => p.id === video.provider);
+  if (!provider) {
+    if (video.playback) return video.playback;
+    throw new Error('Провайдер не найден');
+  }
+  return provider.resolvePlayback(video);
 }

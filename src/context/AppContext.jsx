@@ -7,24 +7,31 @@ const defaultSettings = {
   lang: 'ru',
   rememberSearchHistory: true,
   formFeed: true,
+  persistSearchResults: true,
+  autoWatchLater: true,
 };
 
 const MAX_HISTORY = 100;
 const MAX_SEARCH_HISTORY = 50;
+const MAX_SEARCH_LIBRARY = 20; // количество сохранённых запросов
+const MAX_SEARCH_LIBRARY_VIDEOS = 300; // лимит роликов в памяти запросов
+const MAX_WATCH_LATER = 200;
 
 /** Чиста загрузка состояния из localStorage с защитой от сломанных данных. */
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { settings: defaultSettings, watchHistory: [], searchHistory: [] };
+    if (!raw) return { settings: defaultSettings, watchHistory: [], searchHistory: [], watchLater: [], searchLibrary: [] };
     const parsed = JSON.parse(raw);
     return {
       settings: { ...defaultSettings, ...(parsed.settings || {}) },
       watchHistory: Array.isArray(parsed.watchHistory) ? parsed.watchHistory : [],
       searchHistory: Array.isArray(parsed.searchHistory) ? parsed.searchHistory : [],
+      watchLater: Array.isArray(parsed.watchLater) ? parsed.watchLater : [],
+      searchLibrary: Array.isArray(parsed.searchLibrary) ? parsed.searchLibrary : [],
     };
   } catch {
-    return { settings: defaultSettings, watchHistory: [], searchHistory: [] };
+    return { settings: defaultSettings, watchHistory: [], searchHistory: [], watchLater: [], searchLibrary: [] };
   }
 }
 
@@ -42,7 +49,7 @@ export function AppProvider({ children }) {
     }
   }, [state]);
 
-  const { settings, watchHistory, searchHistory } = state;
+  const { settings, watchHistory, searchHistory, watchLater, searchLibrary } = state;
 
   /** Переводчик, привязанный к текущему языку настроек. */
   const t = useCallback((key, vars) => translate(settings.lang, key, vars), [settings.lang]);
@@ -53,14 +60,26 @@ export function AppProvider({ children }) {
   }, []);
 
   /** Запись просмотра. progress — сколько процентов ролика просмотрено. */
-  const addWatchHistory = useCallback((video, progress = 0) => {
-    setState((s) => {
-      const entry = { video, watchedAt: Date.now(), progress };
-      const without = s.watchHistory.filter((h) => h.video.id !== video.id);
-      const next = [entry, ...without];
-      return { ...s, watchHistory: next.slice(0, MAX_HISTORY) };
-    });
-  }, []);
+  const addWatchHistory = useCallback(
+    (video, progress = 0) => {
+      setState((s) => {
+        const entry = { video, watchedAt: Date.now(), progress };
+        const without = s.watchHistory.filter((h) => h.video.id !== video.id);
+        const nextHistory = [entry, ...without].slice(0, MAX_HISTORY);
+
+        // авто-добавление в «Смотреть позже» по настройке
+        let nextWatchLater = s.watchLater;
+        if (s.settings.autoWatchLater) {
+          if (!s.watchLater.some((h) => h.video.id === video.id)) {
+            nextWatchLater = [{ video, addedAt: Date.now() }, ...s.watchLater].slice(0, MAX_WATCH_LATER);
+          }
+        }
+
+        return { ...s, watchHistory: nextHistory, watchLater: nextWatchLater };
+      });
+    },
+    [],
+  );
 
   const removeWatchHistory = useCallback((videoId) => {
     setState((s) => ({
@@ -71,6 +90,61 @@ export function AppProvider({ children }) {
 
   const clearWatchHistory = useCallback(() => {
     setState((s) => ({ ...s, watchHistory: [] }));
+  }, []);
+
+  // ——— «Смотреть позже» ———
+  const addWatchLater = useCallback((video) => {
+    setState((s) => {
+      if (s.watchLater.some((h) => h.video.id === video.id)) return s;
+      return { ...s, watchLater: [{ video, addedAt: Date.now() }, ...s.watchLater].slice(0, MAX_WATCH_LATER) };
+    });
+  }, []);
+
+  const removeWatchLater = useCallback((videoId) => {
+    setState((s) => ({
+      ...s,
+      watchLater: s.watchLater.filter((h) => h.video.id !== videoId),
+    }));
+  }, []);
+
+  const clearWatchLater = useCallback(() => {
+    setState((s) => ({ ...s, watchLater: [] }));
+  }, []);
+
+  const isInWatchLater = useCallback(
+    (videoId) => watchLater.some((h) => h.video.id === videoId),
+    [watchLater],
+  );
+
+  // ——— Память запросов: результаты каждого поиска сохраняются в ленту ———
+  const saveSearchResults = useCallback((query, foundVideos) => {
+    setState((s) => {
+      if (!s.settings.persistSearchResults || !query || !foundVideos?.length) return s;
+
+      const q = query.trim();
+      const savedVideos = foundVideos.map((v) => ({ ...v, savedAt: Date.now() }));
+      const existingIds = new Set(s.searchLibrary.flatMap((entry) => entry.videos.map((v) => v.id)));
+      const fresh = savedVideos.filter((v) => !existingIds.has(v.id));
+
+      const remaining = [...s.searchLibrary];
+      while (remaining.length >= MAX_SEARCH_LIBRARY) remaining.pop();
+
+      remaining.unshift({ query: q, at: Date.now(), videos: fresh });
+
+      // общий лимит роликов в памяти
+      let total = remaining.reduce((acc, e) => acc + e.videos.length, 0);
+      const trimmed = remaining;
+      while (total > MAX_SEARCH_LIBRARY_VIDEOS && trimmed.length > 1) {
+        const dropped = trimmed.pop();
+        total -= dropped.videos.length;
+      }
+
+      return { ...s, searchLibrary: trimmed };
+    });
+  }, []);
+
+  const clearSearchLibrary = useCallback(() => {
+    setState((s) => ({ ...s, searchLibrary: [] }));
   }, []);
 
   const addSearchHistory = useCallback((query) => {
@@ -101,6 +175,14 @@ export function AppProvider({ children }) {
       addWatchHistory,
       removeWatchHistory,
       clearWatchHistory,
+      watchLater,
+      addWatchLater,
+      removeWatchLater,
+      clearWatchLater,
+      isInWatchLater,
+      searchLibrary,
+      saveSearchResults,
+      clearSearchLibrary,
       searchHistory,
       addSearchHistory,
       clearSearchHistory,
@@ -114,6 +196,14 @@ export function AppProvider({ children }) {
       addWatchHistory,
       removeWatchHistory,
       clearWatchHistory,
+      watchLater,
+      addWatchLater,
+      removeWatchLater,
+      clearWatchLater,
+      isInWatchLater,
+      searchLibrary,
+      saveSearchResults,
+      clearSearchLibrary,
       searchHistory,
       addSearchHistory,
       clearSearchHistory,
