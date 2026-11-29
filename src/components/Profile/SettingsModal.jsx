@@ -30,6 +30,7 @@ export default function SettingsModal({ open, onClose }) {
     clearWatchHistory,
     clearSearchHistory,
     clearWatchLater,
+    clearSearchLibrary,
     watchHistory,
     searchHistory,
     watchLater,
@@ -244,6 +245,19 @@ export default function SettingsModal({ open, onClose }) {
               onClick={clearSearchHistory}
             >
               <Trash2 size={16} /> {t('settings.clearSearchHistory')}
+            </button>
+          </div>
+
+          <div className="settings__row">
+            <div>
+              <div className="settings__row-title">{t('settings.resetFeed')}</div>
+            </div>
+            <button
+              type="button"
+              className="btn btn--danger"
+              onClick={() => clearSearchLibrary()}
+            >
+              <Trash2 size={16} /> {t('settings.resetFeed')}
             </button>
           </div>
         </section>

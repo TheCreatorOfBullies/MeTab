@@ -62,6 +62,12 @@ export const ru = {
 
   'feed.fromSearch': 'Из запросов',
   'feed.fromWatched': 'Просмотренные',
+  'feed.browseTitle': 'Лента из всех хостингов',
+  'feed.browseEmpty': 'Пока нет видео из других хостингов',
+  'feed.browseEmptyHint': 'Запустите ленту ещё раз — видео соберётся из доступных хостингов.',
+  'feed.loadingMore': 'Загрузка',
+  'feed.end': 'Вы всё просмотрели',
+  'feed.loadError': 'Ленту нельзя загрузить',
 
   'search.error': 'Не удалось получить результаты',
   'search.errorHint': 'Возможно, хостинг временно недоступен — попробуйте позже или другой запрос',
@@ -84,6 +90,7 @@ export const ru = {
   'settings.autoWatchLater': 'Автоматически добавлять в «Смотреть позже»',
   'settings.autoWatchLaterHint': 'Просмотренные ролики будут попадать в список «Смотреть позже»',
   'settings.clearWatchLater': 'Очистить «Смотреть позже»',
+  'settings.resetFeed': 'Сбросить ленту',
 
   'media.import': 'Импорт файлов',
   'media.importHint': 'MP3/MP4 из вашего устройства',

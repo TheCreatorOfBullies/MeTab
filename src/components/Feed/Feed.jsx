@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Film, Sparkles, Tv } from 'lucide-react';
+import { Film, Infinity as InfinityIcon, Sparkles, Tv } from 'lucide-react';
 import { useAppContext } from '../../context/AppContext.jsx';
 import { useMedia } from '../../context/MediaContext.jsx';
 import { videos as catalogVideos } from '../../data/mockCatalog.js';
+import { useFeed } from '../../hooks/useFeed.js';
 import {
   buildInterests,
   getPopular,
@@ -13,9 +14,13 @@ import VideoCard from './VideoCard.jsx';
 import CategoryChips from '../common/CategoryChips.jsx';
 
 /**
- * Лента. Главная секция — рекомендации по интересам
- * (категории/авторы/запросы/музыка из медиатеки, исключая просмотренные).
- * Под ней — память запросов и просмотренные (как вторичные секции).
+ * Лента.
+ *  - В режиме «рекомендации» и без запроса — aggregated browse-лента:
+ *    видео из всех хостингов с бесконечной прокруткой
+ *    (каждая следующая страница грузится при скролле до конца).
+ *  - Рекомендации по интересам — секции выше ленты (категории/авторы/
+ *    запросы/музыка из медиатеки, исключая просмотренные).
+ *  - Под ними — память запросов и просмотренные (вторичные секции).
  */
 export default function Feed({ initialCategory = 'all' }) {
   const { t, settings, watchHistory, watchLater, searchLibrary } = useAppContext();
@@ -26,6 +31,11 @@ export default function Feed({ initialCategory = 'all' }) {
   useEffect(() => {
     setCategory(initialCategory);
   }, [initialCategory]);
+
+  const feedCategory = category === 'all' ? 'other' : category;
+  const { videos, loading, loadingMore, hasMore, error, loadMore } = useFeed({
+    category: feedCategory,
+  });
 
   const filterByCat = (videos) =>
     category === 'all' ? videos : videos.filter((v) => v.category === category);
@@ -41,8 +51,7 @@ export default function Feed({ initialCategory = 'all' }) {
     });
 
     if (!hasInterests(interests)) {
-      // Интересов ещё нет — показываем популярное (не просмотренное)
-      return { section: t('rec.popular'), items: getPopular(pool.filter((v) => !watchHistory.some((h) => h.video.id === v.id))) };
+      return { section: t('rec.popular'), items: getPopular(pool) };
     }
     const recs = getRecommendations({ pool, interests, watchHistory, watchLater });
     return { section: t('rec.title'), items: recs };
@@ -102,6 +111,54 @@ export default function Feed({ initialCategory = 'all' }) {
               <Film size={40} />
               <p className="empty__title">{t('rec.empty')}</p>
               <p className="empty__hint">{t('rec.emptyHint')}</p>
+            </div>
+          )}
+        </section>
+
+        {/* ——— Основная лента: все хостинги, бесконечная прокрутка ——— */}
+        <section className="feed-section">
+          <h2 className="feed-section__title">
+            <InfinityIcon size={17} /> {t('feed.browseTitle')}
+            <span className="feed-section__count">{videos.length}</span>
+          </h2>
+
+          {loading ? (
+            <div className="grid">
+              {Array.from({ length: 8 }).map((_, i) => (
+                <div key={i} className="card card--skeleton">
+                  <div className="card__thumb skeleton" />
+                  <div className="card__body">
+                    <div className="skeleton skeleton--line" />
+                    <div className="skeleton skeleton--line skeleton--short" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : error ? (
+            <div className="empty">
+              <Film size={40} />
+              <p className="empty__title">{t('feed.loadError')}</p>
+              <p className="empty__hint">{String(error)}</p>
+            </div>
+          ) : videos.length > 0 ? (
+            <>
+              <div className="grid">
+                {videos.map((video) => (
+                  <VideoCard key={video.id} video={video} />
+                ))}
+              </div>
+              <div className="feed__sentinel" ref={loadMore}>
+                {loadingMore && <p className="feed__more">{t('feed.loadingMore')}…</p>}
+                {!hasMore && !loadingMore && (
+                  <p className="feed__more">{t('feed.end')}</p>
+                )}
+              </div>
+            </>
+          ) : (
+            <div className="empty">
+              <Film size={40} />
+              <p className="empty__title">{t('feed.browseEmpty')}</p>
+              <p className="empty__hint">{t('feed.browseEmptyHint')}</p>
             </div>
           )}
         </section>

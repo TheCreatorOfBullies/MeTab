@@ -303,6 +303,104 @@ export const videos = [
     daysAgo: 28,
     playback: { type: 'mp4', url: SAMPLE + 'ForBiggerMeltdowns.mp4' },
   },
+
+  // ───────────────── Dailymotion ─────────────────
+  {
+    id: 'dm-001',
+    provider: 'dailymotion',
+    title: 'Дарина Волкова — научные конфликты (Dailymotion)',
+    author: 'VolkovaLab',
+    category: 'entertainment',
+    duration: 720,
+    views: 560000,
+    daysAgo: 8,
+    playback: { type: 'mp4', url: SAMPLE + 'ElephantsDream.mp4' },
+  },
+  {
+    id: 'dm-002',
+    provider: 'dailymotion',
+    title: 'Кинограф: перезапуск классической франшизы',
+    author: 'CinemaReboot',
+    category: 'movies',
+    duration: 1260,
+    views: 2100000,
+    daysAgo: 15,
+    playback: { type: 'mp4', url: SAMPLE + 'ForBiggerBlazes.mp4' },
+  },
+
+  // ───────────────── PeerTube ─────────────────
+  {
+    id: 'pt-001',
+    provider: 'peertube',
+    title: 'Децентрализованная сеть: как работает PeerTube',
+    author: 'OpenNetwork',
+    category: 'other',
+    duration: 900,
+    views: 320000,
+    daysAgo: 22,
+    playback: { type: 'mp4', url: SAMPLE + 'ForBiggerEscapes.mp4' },
+  },
+
+  // ───────────────── Internet Archive ─────────────────
+  {
+    id: 'ia-001',
+    provider: 'archive',
+    title: 'Классический фильм из архива: «Большой кексон»',
+    author: 'Internet Archive',
+    category: 'movies',
+    duration: 596,
+    views: 4100000,
+    daysAgo: 400,
+    playback: { type: 'mp4', url: SAMPLE + 'BigBuckBunny.mp4' },
+  },
+
+  // ───────────────── Wikimedia Commons ─────────────────
+  {
+    id: 'wm-001',
+    provider: 'commons',
+    title: 'CC-видео: анимированная демонстрация (Wikimedia Commons)',
+    author: 'Wikimedia Commons',
+    category: 'other',
+    duration: 60,
+    views: 90000,
+    daysAgo: 300,
+    playback: { type: 'mp4', url: SAMPLE + 'ForBiggerFun.mp4' },
+  },
+
+  // ───────────────── Кино-хостинги ─────────────────
+  {
+    id: 'vd-001',
+    provider: 'vidoza',
+    title: 'Сериал «Над облаками», 1 сезон, 1 серия',
+    author: 'Vidoza',
+    category: 'movies',
+    duration: 2700,
+    views: 1850000,
+    daysAgo: 14,
+    playback: { type: 'mp4', url: SAMPLE + 'Sintel.mp4' },
+  },
+  {
+    id: 'vf-001',
+    provider: 'vidfrac',
+    title: 'Фильм «Тёмная долина» на Vidfrac',
+    author: 'Vidfrac',
+    category: 'movies',
+    duration: 6420,
+    views: 980000,
+    daysAgo: 30,
+    playback: { type: 'mp4', url: SAMPLE + 'TearsOfSteel.mp4' },
+  },
+  {
+    id: 'vk-001',
+    provider: 'videoklub',
+    title: 'Документальный сериал «Горные тропы»',
+    author: 'VideoKlub',
+    category: 'movies',
+    duration: 3360,
+    views: 640000,
+    daysAgo: 45,
+    playback: { type: 'mp4', url: SAMPLE + 'ForBiggerJoyrides.mp4' },
+  },
 ];
 
 export function findVideoById(id) {

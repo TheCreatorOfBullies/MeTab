@@ -62,6 +62,12 @@ export const en = {
 
   'feed.fromSearch': 'From searches',
   'feed.fromWatched': 'Watched',
+  'feed.browseTitle': 'Feed from all hostings',
+  'feed.browseEmpty': 'No videos from other hostings yet',
+  'feed.browseEmptyHint': 'Reload the feed — videos will be collected from available hostings.',
+  'feed.loadingMore': 'Loading',
+  'feed.end': 'You reached the end',
+  'feed.loadError': 'Feed could not be loaded',
 
   'search.error': 'Could not fetch results',
   'search.errorHint': 'The hosting may be temporarily unavailable — try again later or with another query',
@@ -84,6 +90,7 @@ export const en = {
   'settings.autoWatchLater': 'Auto-add to Watch Later',
   'settings.autoWatchLaterHint': 'Watched videos will land in the Watch Later list',
   'settings.clearWatchLater': 'Clear Watch Later',
+  'settings.resetFeed': 'Reset feed',
 
   'media.import': 'Import files',
   'media.importHint': 'MP3/MP4 from your device',

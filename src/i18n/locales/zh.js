@@ -62,6 +62,12 @@ export const zh = {
 
   'feed.fromSearch': '来自搜索',
   'feed.fromWatched': '已观看',
+  'feed.browseTitle': '全部托管视频流',
+  'feed.browseEmpty': '暂时没有其他托管来源的视频',
+  'feed.browseEmptyHint': '重新刷新信息流——视频会从可用的托管平台自动收集。',
+  'feed.loadingMore': '加载中',
+  'feed.end': '已经到底了',
+  'feed.loadError': '信息流加载失败',
 
   'search.error': '无法获取结果',
   'search.errorHint': '托管平台可能暂时不可用，请稍后重试或更换关键词',
@@ -84,6 +90,7 @@ export const zh = {
   'settings.autoWatchLater': '自动加入稍后观看',
   'settings.autoWatchLaterHint': '观看过的视频会自动进入稍后观看列表',
   'settings.clearWatchLater': '清空稍后观看',
+  'settings.resetFeed': '重置信息流',
 
   'media.import': '导入文件',
   'media.importHint': '本机 MP3/MP4 文件',

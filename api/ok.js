@@ -1,52 +1,20 @@
 /**
  * OK.ru (Одноклассники) integration (Vercel Serverless Function).
  *
- * action=search&q=...   — страница ok.ru/search/video?q=..., из которой
- *                         извлекаются видео (JSON embedded в страницу)
- * action=stream&id=...  — страница ok.ru/video/{id}, из которой
- *                         извлекаются прямой mp4/m3u8-URL
- *
- * Лучше-effort-извлечение: OK меняет встроенную структуру, поэтому
- * парсинг идёт по ключевым JSON-полям. При сбое — явная ошибка.
+ * action=search&q=...     — страница ok.ru/search/video?q=...,
+ *                            извлекаются видео (JSON embedded в страницу)
+ * action=browse&page=...  — лента: поиск по вращению популярных запросов
+ * action=stream&id=...    — страница ok.ru/video/{id}, прямой mp4/m3u8
  */
 
-const USER_AGENT =
-  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36';
-
-function json(res, data, status = 200) {
-  res.status(status).json(data);
-}
-
-function fail(res, message, status = 400) {
-  res.status(status).json({ error: message });
-}
-
-function unescapeJsonString(s) {
-  return s.replace(/\\"/g, '"').replace(/\\\\/g, '\\');
-}
-
-function extractAll(text, key) {
-  const results = [];
-  const re = new RegExp(`"${key}"\\s*:\\s*(\\[)`, 'g');
-  let match;
-  while ((match = re.exec(text)) !== null) {
-    let depth = 0;
-    let end = -1;
-    for (let i = match.index + 1; i < text.length; i++) {
-      if (text[i] === '[') depth++;
-      else if (text[i] === ']') {
-        depth--;
-        if (depth === 0) {
-          end = i;
-          break;
-        }
-      }
-    }
-    if (end === -1) continue;
-    results.push(text.slice(match.index + 1, end + 1));
-  }
-  return results;
-}
+import {
+  fail,
+  extractAll,
+  json,
+  pickQuery,
+  unescapeJsonString,
+  USER_AGENT,
+} from './_shared.js';
 
 async function okSearch(query) {
   const resp = await fetch(`https://ok.ru/search/video?q=${encodeURIComponent(query)}`, {
@@ -75,7 +43,6 @@ async function okSearch(query) {
 
       const titleMatch = block.match(/"(?:title|name)"\s*:\s*"((?:[^"\\]|\\.)*)"/);
       if (!titleMatch) continue;
-
       const title = unescapeJsonString(titleMatch[1]);
       if (!title) continue;
 
@@ -125,8 +92,7 @@ async function okStream(id) {
     const m = html.match(re);
     if (m) {
       const url = m[1];
-      const type = url.endsWith('.m3u8') ? 'hls' : 'mp4';
-      return { url, type, title, author: '', duration: 0 };
+      return { url, type: url.endsWith('.m3u8') ? 'hls' : 'mp4', title, author: '', duration: 0 };
     }
   }
 
@@ -134,18 +100,22 @@ async function okStream(id) {
 }
 
 export default async function handler(request, response) {
-  const { action, q, id } = request.query;
+  const { action, q, id, page, category } = request.query;
 
   try {
     if (action === 'search' && q) {
       const videos = await okSearch(String(q));
       return json(response, { videos });
     }
+    if (action === 'browse') {
+      const videos = await okSearch(pickQuery(Number(page) || 0, category || 'other'));
+      return json(response, { videos });
+    }
     if (action === 'stream' && id) {
       const stream = await okStream(String(id));
       return json(response, stream);
     }
-    return fail(response, 'missing action (search|stream) or parameters');
+    return fail(response, 'missing action (search|browse|stream) or parameters');
   } catch (err) {
     return fail(response, `ok: ${err.message || 'internal error'}`, 502);
   }

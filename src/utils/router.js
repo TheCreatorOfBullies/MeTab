@@ -22,9 +22,9 @@ export function parseHash(hash) {
   if (path.startsWith('/search')) return { name: 'search', params };
   if (path.startsWith('/watch')) return { name: 'watch', params };
   if (path.startsWith('/history')) return { name: 'history', params };
-  if (path.startsWith('/watchlater')) return { name: 'watchlater', params };
+  if (path.startsWith('/watchlater')) return { name: 'profile', params };
+  if (path.startsWith('/profile')) return { name: 'profile', params };
   if (path.startsWith('/player')) return { name: 'player', params };
-  if (path.startsWith('/settings')) return { name: 'settings', params };
   return { name: 'feed', params };
 }
 

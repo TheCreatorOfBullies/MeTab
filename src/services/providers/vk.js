@@ -6,7 +6,7 @@ import { callProviderApi, mockSearch, USE_MOCK } from './mock.js';
  * Поиск по VK без личного access_token не поддерживается — провайдер
  * участвует в агрегации, но поиск по нему возврашает пустой результат,
  * ролики VK появляются через общий агрегатор/историю. Это явное
- * ограничение, а не заглушка.
+ * ограничение, а не заглушка. Лента (browse) не поддерживается.
  */
 export const vkProvider = {
   id: 'vk',
@@ -18,6 +18,11 @@ export const vkProvider = {
   async search(query) {
     if (USE_MOCK) return mockSearch('vk', query);
     // Поиск по VK требует личного access_token — пока не подключён
+    return [];
+  },
+
+  async browse() {
+    // Ленты без токена нет
     return [];
   },
 

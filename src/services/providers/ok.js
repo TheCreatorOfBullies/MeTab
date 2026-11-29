@@ -3,7 +3,8 @@ import { callProviderApi, mockSearch, USE_MOCK } from './mock.js';
 
 /**
  * OK.ru (Одноклассники) — полнофункциональный провайдер:
- * поиск → /api/ok?action=search, поток → /api/ok?action=stream.
+ * поиск → /api/ok?action=search, лента → action=browse,
+ * поток → action=stream.
  */
 export const okProvider = {
   id: 'ok',
@@ -16,6 +17,18 @@ export const okProvider = {
     if (USE_MOCK) return mockSearch('ok', query);
 
     const data = await callProviderApi(`/api/ok?action=search&q=${encodeURIComponent(query)}`);
+    return (data.videos || []).map((v) => ({
+      ...v,
+      category: v.category || guessCategory(v.title),
+    }));
+  },
+
+  async browse(page, category) {
+    if (USE_MOCK) return mockSearch('ok', '');
+
+    const data = await callProviderApi(
+      `/api/ok?action=browse&page=${page}&category=${encodeURIComponent(category || 'other')}`,
+    );
     return (data.videos || []).map((v) => ({
       ...v,
       category: v.category || guessCategory(v.title),
