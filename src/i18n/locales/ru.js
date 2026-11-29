@@ -107,4 +107,24 @@ export const ru = {
   'media.upNext': 'Далее',
   'media.wrongFile': 'Файл не подходит (нужен mp3 или mp4)',
   'media.imported': 'Файлы импортированы',
+
+  'nav.profile': 'Профиль',
+  'nav.music': 'Музыка',
+
+  'rec.title': 'Рекомендации',
+  'rec.empty': 'Рекомендации пока пусты',
+  'rec.emptyHint': 'Сделайте запрос или посмотрите пару роликов — лента формируется по вашим интересам',
+  'rec.popular': 'Популярное',
+
+  'profile.watchLater': 'Смотреть позже',
+  'profile.history': 'История просмотров',
+  'profile.settings': 'Настройки',
+  'profile.nickname': 'Никнейм',
+  'profile.nicknamePlaceholder': 'Ваш никнейм',
+  'profile.avatar': 'Аватар',
+  'profile.changeAvatar': 'Сменить аватар',
+  'profile.uploadAvatar': 'Загрузить',
+  'profile.close': 'Закрыть',
+
+  'player.soundBlocked': 'Звук отключён — нажмите для включения',
 };

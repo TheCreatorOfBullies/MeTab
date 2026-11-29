@@ -49,8 +49,13 @@ export async function aggregateSearch(query, options = {}) {
     throw new Error(`Все провайдеры недоступны: ${errors.join('; ')}`);
   }
 
+  // Сортируем по популярности и дате выхода: сначала по просмотрам,
+  // затем по новизне
   return merged
-    .sort((a, b) => b.views - a.views)
+    .sort(
+      (a, b) =>
+        b.views - a.views || (a.daysAgo || 30) - (b.daysAgo || 30),
+    )
     .slice(0, MAX_RESULTS);
 }
 

@@ -1,7 +1,7 @@
 import { USE_MOCK, mockSearch } from './mock.js';
 
 /**
- * Дополнительные хостинги (OK, Patreon, открытые хостинги фильмов и
+ * Дополнительные хостинги (Patreon, открытые хостинги фильмов и
  * сериалов). Поток для них в production требует предустановленных
  * эндпоинтов/адаптера (каждый сайт — своя структура страницы), поэтому
  * в production эти провайдеры помечены enabled=false и не участвуют в
@@ -24,13 +24,6 @@ function makePassthroughProvider({ id, name, badge, accent }) {
     },
   };
 }
-
-export const okProvider = makePassthroughProvider({
-  id: 'ok',
-  name: 'OK Video',
-  badge: 'OK',
-  accent: '#ff6a00',
-});
 
 export const patreonProvider = makePassthroughProvider({
   id: 'patreon',

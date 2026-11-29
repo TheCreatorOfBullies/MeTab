@@ -39,6 +39,19 @@ export function navigate(path, params) {
   window.location.hash = buildUrl(path, params);
 }
 
+/**
+ * Назад: используется кнопкой «назад» на странице просмотра.
+ * Возвращает на предыдущую страницу (например, к результатам поиска),
+ * а если зеркала нет — на ленту.
+ */
+export function goBack() {
+  if (window.history.length > 1) {
+    window.history.back();
+  } else {
+    navigate('/feed');
+  }
+}
+
 export function useHashRoute() {
   const [route, setRoute] = useState(() => parseHash(window.location.hash));
 

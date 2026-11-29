@@ -8,6 +8,7 @@ import {
   VolumeX,
 } from 'lucide-react';
 import Hls from 'hls.js';
+import { useAppContext } from '../../context/AppContext.jsx';
 import { formatDuration } from '../../utils/format.js';
 
 /**
@@ -23,6 +24,7 @@ import { formatDuration } from '../../utils/format.js';
 const CONTROLS_HIDE_MS = 3000;
 
 export default function VideoPlayer({ video, onProgress }) {
+  const { t } = useAppContext();
   const containerRef = useRef(null);
   const videoRef = useRef(null);
 
@@ -34,6 +36,9 @@ export default function VideoPlayer({ video, onProgress }) {
   const [muted, setMuted] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [showControls, setShowControls] = useState(true);
+  // iOS Screen Time / автозвук: если play() с звуком заблокирован,
+  // запускаем беззвучно и показываем кнопку включения звука
+  const [soundBlocked, setSoundBlocked] = useState(false);
 
   // Сброс состояния плеера при смене ролика
   useEffect(() => {
@@ -116,8 +121,34 @@ export default function VideoPlayer({ video, onProgress }) {
   const togglePlay = useCallback(() => {
     const el = videoRef.current;
     if (!el) return;
-    if (el.paused) el.play().catch(() => {});
-    else el.pause();
+    if (!el.paused) {
+      el.pause();
+      return;
+    }
+    const attemptPlay = () =>
+      el
+        .play()
+        .then(() => {
+          setPlaying(true);
+        })
+        .catch(() => {
+          // Звук заблокирован (iOS Screen Time, автозвук) — включаем без звука
+          el.muted = true;
+          setSoundBlocked(true);
+          el.play()
+            .then(() => setPlaying(true))
+            .catch(() => setPlaying(false));
+        });
+    attemptPlay();
+  }, []);
+
+  const enableSound = useCallback(() => {
+    const el = videoRef.current;
+    if (!el) return;
+    el.muted = false;
+    if (el.volume === 0) el.volume = 0.8;
+    setSoundBlocked(false);
+    el.play().then(() => setPlaying(true)).catch(() => {});
   }, []);
 
   const toggleMute = useCallback(() => {
@@ -239,6 +270,20 @@ export default function VideoPlayer({ video, onProgress }) {
           aria-label="Воспроизвести"
         >
           <Play size={28} fill="currentColor" />
+        </button>
+      )}
+
+      {/* Звук заблокирован системой — кнопка включения */}
+      {soundBlocked && (
+        <button
+          type="button"
+          className="player__sound-badge"
+          onClick={(e) => {
+            e.stopPropagation();
+            enableSound();
+          }}
+        >
+          🔇 {t('player.soundBlocked')}
         </button>
       )}
 

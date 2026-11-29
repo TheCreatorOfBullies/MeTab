@@ -107,4 +107,24 @@ export const en = {
   'media.upNext': 'Up next',
   'media.wrongFile': 'Wrong file (mp3 or mp4 required)',
   'media.imported': 'Files imported',
+
+  'nav.profile': 'Profile',
+  'nav.music': 'Music',
+
+  'rec.title': 'Recommendations',
+  'rec.empty': 'Recommendations are empty for now',
+  'rec.emptyHint': 'Run a search or watch a couple of videos — the feed forms by your interests',
+  'rec.popular': 'Popular',
+
+  'profile.watchLater': 'Watch Later',
+  'profile.history': 'Watch history',
+  'profile.settings': 'Settings',
+  'profile.nickname': 'Nickname',
+  'profile.nicknamePlaceholder': 'Your nickname',
+  'profile.avatar': 'Avatar',
+  'profile.changeAvatar': 'Change avatar',
+  'profile.uploadAvatar': 'Upload',
+  'profile.close': 'Close',
+
+  'player.soundBlocked': 'Sound is off — tap to enable',
 };

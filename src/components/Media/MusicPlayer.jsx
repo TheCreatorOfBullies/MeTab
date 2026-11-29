@@ -49,6 +49,8 @@ export default function MusicPlayer({ initialView = 'library' }) {
   const [duration, setDuration] = useState(0);
   const [volume, setVolume] = useState(1);
   const [muted, setMuted] = useState(false);
+  // Звук заблокирован системой (iOS Screen Time) — плеер запущен без звука
+  const [soundBlocked, setSoundBlocked] = useState(false);
   const [loadError, setLoadError] = useState(null);
 
   // ——— Альбомы: создание/редактирование ———
@@ -89,7 +91,21 @@ export default function MusicPlayer({ initialView = 'library' }) {
         const audio = audioRef.current;
         audio.src = url;
         audio.load();
-        audio.play().then(() => setIsPlaying(true)).catch(() => setIsPlaying(false));
+        // iOS Screen Time блокирует воспроизведение со звуком —
+        // при блоке запускаем беззвучно и показываем кнопку включения
+        audio.play()
+          .then(() => {
+            setIsPlaying(true);
+            setSoundBlocked(false);
+          })
+          .catch(() => {
+            audio.muted = true;
+            setSoundBlocked(true);
+            audio
+              .play()
+              .then(() => setIsPlaying(true))
+              .catch(() => setIsPlaying(false));
+          });
       } catch (err) {
         setLoadError(err.message || t('watch.providerError'));
         setIsPlaying(false);
@@ -543,6 +559,22 @@ export default function MusicPlayer({ initialView = 'library' }) {
           <div className="nowplaying__error">
             {loadError}
           </div>
+        )}
+
+        {soundBlocked && (
+          <button
+            type="button"
+            className="nowplaying__sound"
+            onClick={() => {
+              const audio = audioRef.current;
+              audio.muted = false;
+              if (audio.volume === 0) audio.volume = 0.8;
+              setSoundBlocked(false);
+              audio.play().then(() => setIsPlaying(true)).catch(() => {});
+            }}
+          >
+            🔇 {t('player.soundBlocked')}
+          </button>
         )}
       </footer>
     </div>

@@ -107,4 +107,24 @@ export const zh = {
   'media.upNext': '下一首',
   'media.wrongFile': '文件不适用（需要 mp3 或 mp4）',
   'media.imported': '文件已导入',
+
+  'nav.profile': '个人',
+  'nav.music': '音乐',
+
+  'rec.title': '推荐',
+  'rec.empty': '推荐暂为空',
+  'rec.emptyHint': '搜索或观看几个视频，首页会根据你的兴趣生成',
+  'rec.popular': '热门',
+
+  'profile.watchLater': '稍后观看',
+  'profile.history': '观看历史',
+  'profile.settings': '设置',
+  'profile.nickname': '昵称',
+  'profile.nicknamePlaceholder': '你的昵称',
+  'profile.avatar': '头像',
+  'profile.changeAvatar': '更换头像',
+  'profile.uploadAvatar': '上传',
+  'profile.close': '关闭',
+
+  'player.soundBlocked': '声音已关闭 — 点击开启',
 };

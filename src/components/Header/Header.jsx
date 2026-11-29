@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { PlayCircle, Settings as SettingsIcon, X } from 'lucide-react';
+import { PlayCircle, X } from 'lucide-react';
 import { useAppContext } from '../../context/AppContext.jsx';
 import { navigate } from '../../utils/router.js';
 
@@ -102,15 +102,6 @@ export default function Header() {
           </button>
         </form>
       </div>
-
-      <button
-        type="button"
-        className="header__settings-btn"
-        onClick={() => navigate('/settings')}
-        aria-label={t('nav.settings')}
-      >
-        <SettingsIcon size={22} />
-      </button>
     </header>
   );
 }

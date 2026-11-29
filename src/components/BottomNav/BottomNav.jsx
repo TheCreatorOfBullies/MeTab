@@ -1,9 +1,11 @@
-import { Clock, Disc3, Home, Search, Settings as SettingsIcon } from 'lucide-react';
+import { Disc3, Home, User } from 'lucide-react';
 import { useAppContext } from '../../context/AppContext.jsx';
 import { navigate, useHashRoute } from '../../utils/router.js';
 
 /**
- * Фикстированная нижняя навигация для телефонов.
+ * Фикстированная нижняя навигация для телефонов:
+ * лента, музыка, профиль. Поиск — через строку в шапке,
+ * настройки — через профиль (аватар).
  */
 export default function BottomNav() {
   const { t } = useAppContext();
@@ -11,10 +13,8 @@ export default function BottomNav() {
 
   const items = [
     { name: 'feed', label: t('nav.home'), icon: Home, path: '/feed' },
-    { name: 'search', label: t('nav.search'), icon: Search, path: '/search' },
-    { name: 'player', label: t('nav.player'), icon: Disc3, path: '/player' },
-    { name: 'history', label: t('nav.history'), icon: Clock, path: '/history' },
-    { name: 'settings', label: t('nav.settings'), icon: SettingsIcon, path: '/settings' },
+    { name: 'player', label: t('nav.music'), icon: Disc3, path: '/player' },
+    { name: 'profile', label: t('nav.profile'), icon: User, path: '/profile' },
   ];
 
   return (

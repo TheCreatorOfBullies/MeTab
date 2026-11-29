@@ -1,13 +1,14 @@
 /**
  * RuTube integration (Vercel Serverless Function).
  *
- * action=search&q=...   — поиск по api/rutube.ru (публичный ключ web-клиента)
+ * action=search&q=...   — страница поиска rutube.ru/search/{q}/, из которой
+ *                         извлекаются видео (JSON embedded в страницу)
  * action=stream&id=...  — страница rutube.ru/video/{id}/, из которой
- *                          извлекается прямой mp4-URL (JSON embedded в страницу)
+ *                         извлекаются прямой mp4/m3u8-URL
  *
- * RuTube часто меняет структуру страницы — извлекатель удовлетворительно
- * устойчив, но если видео не находит, функция возвращает явную ошибку,
- * чтобы UI показывал «хостинг недоступен», а не пустую заглушку.
+ * RuTube часто меняет структуру — извлекатель написан удовлетворительно
+ * устойчиво (поиск по ключевым JSON-полям). При сбое функция возвращает
+ * явную ошибку, чтобы UI показывал «хостинг недоступен», а не заглушку.
  */
 
 const USER_AGENT =
@@ -21,6 +22,39 @@ function fail(res, message, status = 400) {
   res.status(status).json({ error: message });
 }
 
+/** Извлекает «строку без экранирования» из JSON-подобного текста. */
+function unescapeJsonString(s) {
+  return s.replace(/\\"/g, '"').replace(/\\\\/g, '\\');
+}
+
+/**
+ * Возвращает все found[key] в тексте, сохраняя порядок вхождения.
+ * Используется для извлечения массива результатов из встроенного JSON.
+ */
+function extractAll(text, key) {
+  const results = [];
+  const re = new RegExp(`"${key}"\\s*:\\s*(\\[)`, 'g');
+  let match;
+  while ((match = re.exec(text)) !== null) {
+    // balanced-brace scan от открывающей скобки
+    let depth = 0;
+    let end = -1;
+    for (let i = match.index + 1; i < text.length; i++) {
+      if (text[i] === '[') depth++;
+      else if (text[i] === ']') {
+        depth--;
+        if (depth === 0) {
+          end = i;
+          break;
+        }
+      }
+    }
+    if (end === -1) continue;
+    results.push(text.slice(match.index + 1, end + 1));
+  }
+  return results;
+}
+
 /** «10:24» → секунды. */
 function parseDuration(text) {
   if (!text) return 0;
@@ -29,44 +63,84 @@ function parseDuration(text) {
   return parts.reduce((acc, n) => acc * 60 + n, 0);
 }
 
-/** «2 дня назад» → дни (упрощённо). */
+/** «2 дня назад» / «1 month ago» → дни (упрощённо). */
 function parseDaysAgo(text) {
   const m = String(text || '').match(/(\d+)/);
-  return m ? Number(m[1]) : 30;
+  if (!m) return 30;
+  const n = Number(m[1]);
+  if (/(month|месяц)/i.test(text)) return n * 30;
+  if (/(week|нед)/i.test(text)) return n * 7;
+  return n;
+}
+
+/** «1,2 млн просмотров» → число. */
+function parseViews(text) {
+  const m = String(text || '').replace(/[^\d.,]/g, '').match(/([\d.,]+)/);
+  if (!m) return 0;
+  const num = Number(m[1].replace(/[.,]/g, '.'));
+  if (/млр|b\b/i.test(text)) return Math.round(num * 1e9);
+  if (/мл|m\b/i.test(text)) return Math.round(num * 1e6);
+  if (/тс|k\b/i.test(text)) return Math.round(num * 1e3);
+  return Math.round(num);
 }
 
 async function rutubeSearch(query) {
-  // Ищем видео на RuTube через публичный ключ web-клиента
-  const resp = await fetch(
-    `https://api.rutube.ru/api/app/search/video/?app_id=rutube&query=${encodeURIComponent(query)}`,
-    { headers: { 'User-Agent': USER_AGENT, Accept: 'application/json' } },
-  );
-  if (!resp.ok) throw new Error(`RuTube search: HTTP ${resp.status}`);
-  const data = await resp.json();
+  const resp = await fetch(`https://rutube.ru/search/${encodeURIComponent(query)}/`, {
+    headers: { 'User-Agent': USER_AGENT, Accept: 'text/html' },
+  });
+  if (!resp.ok) throw new Error(`RuTube search page: HTTP ${resp.status}`);
+  const html = await resp.text();
 
-  const records = data?.data?.docs || data?.docs || [];
+  // Массивы с видео на странице поиска
+  const blocks = [
+    ...extractAll(html, 'videos'),
+    ...extractAll(html, 'results'),
+    ...extractAll(html, 'items'),
+  ];
+
   const videos = [];
-  for (const rec of records) {
-    try {
-      const id = rec.video_id || rec.id;
-      const title = rec.title || '';
-      const author = rec.channel?.name || rec.author || 'RuTube';
-      if (!id || !title) continue;
+  const seen = new Set();
+
+  for (const block of blocks) {
+    // каждая запись: video_id / title / channel name / duration / views
+    const idMatches = [...block.matchAll(/"video_id"\s*:\s*"?(\d{6,})"?/g)];
+    for (const idMatch of idMatches) {
+      const videoId = idMatch[1];
+      if (seen.has(videoId)) continue;
+
+      const titleMatch = block.match(/"title"\s*:\s*"((?:[^"\\]|\\.)*)"/);
+      if (!titleMatch) continue;
+
+      const title = unescapeJsonString(titleMatch[1]);
+      if (!title) continue;
+
+      const channelMatch =
+        block.match(/"channel_name"\s*:\s*"((?:[^"\\]|\\.)*)"/) ||
+        block.match(/"channel"\s*:\s*\{[^}]*?"name"\s*:\s*"((?:[^"\\]|\\.)*)"/);
+      const author = channelMatch ? unescapeJsonString(channelMatch[1]) : 'RuTube';
+
+      const durationMatch = block.match(/"duration"\s*:\s*(\d+)/);
+      const viewsMatch = block.match(/"views"\s*:\s*(\d+)/) || block.match(/"views"\s*:\s*"([\d.,\s]+)"/);
+      const daysMatch = block.match(/"(?:date_added|created_at)"\s*:\s*"((?:[^"\\]|\\.)*)"/);
+
+      seen.add(videoId);
       videos.push({
-        id: `rutube_${id}`,
+        id: `rutube_${videoId}`,
         provider: 'rutube',
         title,
         author,
         category: null,
-        duration: Number(rec.duration) || 0,
-        views: Number(rec.views) || 0,
-        daysAgo: parseDaysAgo(rec.created_at ? `${Math.floor((Date.now() - new Date(rec.created_at).getTime()) / 86400000)} days ago` : ''),
-        thumbnail: rec.preview_image_url || rec.thumbnail_url || null,
+        duration: Number(durationMatch?.[1]) || 0,
+        views: Number((viewsMatch?.[1] || '').replace(/[^\d]/g, '')) || 0,
+        daysAgo: daysMatch ? Math.max(0, Math.floor((Date.now() - new Date(daysMatch[1]).getTime()) / 86400000)) : 30,
+        thumbnail: null,
         playback: null,
       });
-    } catch {
-      /* пропускаем */
     }
+  }
+
+  if (videos.length === 0) {
+    throw new Error('RuTube: search page parsed, no video entries found');
   }
   return videos;
 }
@@ -78,20 +152,21 @@ async function rutubeStream(id) {
   if (!resp.ok) throw new Error(`RuTube watch page: HTTP ${resp.status}`);
   const html = await resp.text();
 
-  // Прямой mp4-URL лежит в встроенном JSON страницы
-  const mp4 =
-    html.match(/"(https?:\/\/[^"]+\.mp4[^"]*)"/i)?.[1] ||
-    html.match(/"(https?:\/\/[^"]*rutube[^"]*\.mp4[^"]*)"/i)?.[1];
-  if (mp4) {
-    const title = html.match(/<title>([^<]+)<\/title>/)?.[1]?.replace(/ — RuTube.*$/, '') || '';
-    return { url: mp4, type: 'mp4', title: title || 'RuTube video', author: '', duration: 0 };
-  }
+  const title =
+    html.match(/<title>([^<]+)<\/title>/)?.[1]?.replace(/ — RuTube.*$/, '') || 'RuTube video';
 
-  // Или HLS
-  const m3u8 = html.match(/"(https?:\/\/[^"]+\.m3u8[^"]*)"/i)?.[1];
-  if (m3u8) {
-    const title = html.match(/<title>([^<]+)<\/title>/)?.[1]?.replace(/ — RuTube.*$/, '') || '';
-    return { url: m3u8, type: 'hls', title: title || 'RuTube video', author: '', duration: 0 };
+  // RuTubeembedded JSON: videoUrl / cdnUrl / m3u8
+  const patterns = [
+    /"(?:videoUrl|cdnUrl)"\s*:\s*"(https?:\/\/[^"]+)"/i,
+    /"(https?:\/\/[^"]+\.(?:mp4|m3u8)[^"]*)"/i,
+  ];
+  for (const re of patterns) {
+    const m = html.match(re);
+    if (m) {
+      const url = m[1];
+      const type = url.endsWith('.m3u8') ? 'hls' : 'mp4';
+      return { url, type, title, author: '', duration: 0 };
+    }
   }
 
   throw new Error('RuTube: no playable stream found on page');

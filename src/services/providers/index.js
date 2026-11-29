@@ -18,7 +18,8 @@
 import { youtubeProvider } from './youtube.js';
 import { rutubeProvider } from './rutube.js';
 import { vkProvider } from './vk.js';
-import { okProvider, patreonProvider, hostingProvider } from './others.js';
+import { okProvider } from './ok.js';
+import { patreonProvider, hostingProvider } from './others.js';
 
 export const providers = [
   youtubeProvider,

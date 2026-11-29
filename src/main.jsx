@@ -14,3 +14,8 @@ createRoot(document.getElementById('root')).render(
     </AppProvider>
   </React.StrictMode>,
 );
+
+// Service Worker — offline-кэш приложения (только в production-сборке)
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
