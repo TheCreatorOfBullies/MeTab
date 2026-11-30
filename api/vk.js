@@ -36,10 +36,12 @@ async function vkStream(id) {
   if (!resp.ok) throw new Error(`VK watch page: HTTP ${resp.status}`);
   const html = await resp.text();
 
-  // VK плеерembedded содержит mp4-URL в JSON страницы
+  // VK плеер embedded содержит mp4-URL в JSON страницы — ищем любые
+  // mp4-URL и явное поле mp4_url
   const mp4 =
-    html.match(/"(https?:\/\/[^"]*(?:vk\?|vkvideo|cs\?)[^"]*\.mp4[^"]*)"/i)?.[1] ||
-    html.match(/"mp4_url"\s*:\s*"(https?:\/\/[^"]+)"/i)?.[1];
+    html.match(/"mp4_url"\s*:\s*"(https?:\/\/[^"]+)"/i)?.[1] ||
+    html.match(/"(https?:\/\/[^"]*(?:vk|vkvideo|cs)[^"]*\.mp4[^"]*)"/i)?.[1] ||
+    html.match(/"(https?:\/\/[^"]+\.mp4[^"]*)"/i)?.[1];
   if (mp4) {
     const title = html.match(/<title>([^<]+)<\/title>/)?.[1]?.replace(/\s*—\s*VK\s*$/i, '') || '';
     return { url: mp4, type: 'mp4', title, author: '', duration: 0 };

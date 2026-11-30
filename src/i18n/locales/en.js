@@ -62,6 +62,12 @@ export const en = {
 
   'feed.fromSearch': 'From searches',
   'feed.fromWatched': 'Watched',
+  'feed.browseTitle': 'Feed from all hostings',
+  'feed.browseEmpty': 'No videos from other hostings yet',
+  'feed.browseEmptyHint': 'Reload the feed — videos will be collected from available hostings.',
+  'feed.loadingMore': 'Loading',
+  'feed.end': 'You reached the end',
+  'feed.loadError': 'Feed could not be loaded',
 
   'search.error': 'Could not fetch results',
   'search.errorHint': 'The hosting may be temporarily unavailable — try again later or with another query',
@@ -84,6 +90,7 @@ export const en = {
   'settings.autoWatchLater': 'Auto-add to Watch Later',
   'settings.autoWatchLaterHint': 'Watched videos will land in the Watch Later list',
   'settings.clearWatchLater': 'Clear Watch Later',
+  'settings.resetFeed': 'Reset feed',
 
   'media.import': 'Import files',
   'media.importHint': 'MP3/MP4 from your device',
@@ -107,4 +114,24 @@ export const en = {
   'media.upNext': 'Up next',
   'media.wrongFile': 'Wrong file (mp3 or mp4 required)',
   'media.imported': 'Files imported',
+
+  'nav.profile': 'Profile',
+  'nav.music': 'Music',
+
+  'rec.title': 'Recommendations',
+  'rec.empty': 'Recommendations are empty for now',
+  'rec.emptyHint': 'Run a search or watch a couple of videos — the feed forms by your interests',
+  'rec.popular': 'Popular',
+
+  'profile.watchLater': 'Watch Later',
+  'profile.history': 'Watch history',
+  'profile.settings': 'Settings',
+  'profile.nickname': 'Nickname',
+  'profile.nicknamePlaceholder': 'Your nickname',
+  'profile.avatar': 'Avatar',
+  'profile.changeAvatar': 'Change avatar',
+  'profile.uploadAvatar': 'Upload',
+  'profile.close': 'Close',
+
+  'player.soundBlocked': 'Sound is off — tap to enable',
 };

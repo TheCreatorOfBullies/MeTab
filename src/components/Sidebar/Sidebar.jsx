@@ -1,12 +1,13 @@
-import { Clock, Disc3, Film, History, Home, ListMusic, Radio, Settings as SettingsIcon } from 'lucide-react';
+import { Disc3, Film, Home, Radio, User } from 'lucide-react';
 import { useAppContext } from '../../context/AppContext.jsx';
 import { navigate, useHashRoute } from '../../utils/router.js';
 import { CATEGORIES } from '../../services/categories.js';
 import { providers } from '../../services/providers/index.js';
 
 /**
- * Боковая навигация (дисплей ≥ 900 px): разделы, категории и список
- * хостингов. На маленьких экранах заменяется BottomNav.
+ * Боковая навигация (дисплей ≥ 900 px): лента, музыка, профиль,
+ * категории и список хостингов. Навигация: настройки живут только
+ * в профиле (по нажатию на аватар).
  */
 export default function Sidebar() {
   const { t } = useAppContext();
@@ -14,10 +15,8 @@ export default function Sidebar() {
 
   const navItems = [
     { name: 'feed', label: t('nav.home'), icon: Home, path: '/feed' },
-    { name: 'watchlater', label: t('nav.watchlater'), icon: Clock, path: '/watchlater' },
-    { name: 'history', label: t('nav.history'), icon: History, path: '/history' },
-    { name: 'player', label: t('nav.player'), icon: Disc3, path: '/player' },
-    { name: 'settings', label: t('nav.settings'), icon: SettingsIcon, path: '/settings' },
+    { name: 'player', label: t('nav.music'), icon: Disc3, path: '/player' },
+    { name: 'profile', label: t('nav.profile'), icon: User, path: '/profile' },
   ];
 
   return (
@@ -43,7 +42,7 @@ export default function Sidebar() {
           className={`sidebar__item ${route.name === 'player' && route.params?.view === 'library' ? 'sidebar__item--active' : ''}`}
           onClick={() => navigate('/player', { view: 'library' })}
         >
-          <ListMusic size={20} />
+          <Disc3 size={20} />
           <span>{t('nav.media')}</span>
         </button>
       </nav>

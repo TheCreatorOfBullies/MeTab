@@ -62,6 +62,12 @@ export const zh = {
 
   'feed.fromSearch': '来自搜索',
   'feed.fromWatched': '已观看',
+  'feed.browseTitle': '全部托管视频流',
+  'feed.browseEmpty': '暂时没有其他托管来源的视频',
+  'feed.browseEmptyHint': '重新刷新信息流——视频会从可用的托管平台自动收集。',
+  'feed.loadingMore': '加载中',
+  'feed.end': '已经到底了',
+  'feed.loadError': '信息流加载失败',
 
   'search.error': '无法获取结果',
   'search.errorHint': '托管平台可能暂时不可用，请稍后重试或更换关键词',
@@ -84,6 +90,7 @@ export const zh = {
   'settings.autoWatchLater': '自动加入稍后观看',
   'settings.autoWatchLaterHint': '观看过的视频会自动进入稍后观看列表',
   'settings.clearWatchLater': '清空稍后观看',
+  'settings.resetFeed': '重置信息流',
 
   'media.import': '导入文件',
   'media.importHint': '本机 MP3/MP4 文件',
@@ -107,4 +114,24 @@ export const zh = {
   'media.upNext': '下一首',
   'media.wrongFile': '文件不适用（需要 mp3 或 mp4）',
   'media.imported': '文件已导入',
+
+  'nav.profile': '个人',
+  'nav.music': '音乐',
+
+  'rec.title': '推荐',
+  'rec.empty': '推荐暂为空',
+  'rec.emptyHint': '搜索或观看几个视频，首页会根据你的兴趣生成',
+  'rec.popular': '热门',
+
+  'profile.watchLater': '稍后观看',
+  'profile.history': '观看历史',
+  'profile.settings': '设置',
+  'profile.nickname': '昵称',
+  'profile.nicknamePlaceholder': '你的昵称',
+  'profile.avatar': '头像',
+  'profile.changeAvatar': '更换头像',
+  'profile.uploadAvatar': '上传',
+  'profile.close': '关闭',
+
+  'player.soundBlocked': '声音已关闭 — 点击开启',
 };

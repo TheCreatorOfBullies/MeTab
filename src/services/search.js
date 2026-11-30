@@ -49,8 +49,13 @@ export async function aggregateSearch(query, options = {}) {
     throw new Error(`Все провайдеры недоступны: ${errors.join('; ')}`);
   }
 
+  // Сортируем по популярности и дате выхода: сначала по просмотрам,
+  // затем по новизне
   return merged
-    .sort((a, b) => b.views - a.views)
+    .sort(
+      (a, b) =>
+        b.views - a.views || (a.daysAgo || 30) - (b.daysAgo || 30),
+    )
     .slice(0, MAX_RESULTS);
 }
 
@@ -66,4 +71,35 @@ export async function resolvePlayback(video) {
     throw new Error('Провайдер не найден');
   }
   return provider.resolvePlayback(video);
+}
+
+/**
+ * Лента (browse): бесконечная прокрутка. Запрос посылается во все
+ * включённые провайдеры, у которых есть browse; результаты объединяются,
+ * дедуплицируются и сортируются по популярности и дате выхода.
+ * Падающий провайдер просто не даёт видео — лента продолжает работать.
+ */
+export async function aggregateBrowse({ page = 0, category = 'other' } = {}) {
+  const active = providers.filter((p) => p.enabled && typeof p.browse === 'function');
+  const results = [];
+
+  await Promise.all(
+    active.map(async (provider) => {
+      try {
+        const found = await provider.browse(page, category) || [];
+        for (const video of found) results.push(video);
+      } catch {
+        /* хостинг временно недоступен — пропускаем */
+      }
+    }),
+  );
+
+  const seen = new Map();
+  for (const video of results) {
+    if (!seen.has(video.id)) seen.set(video.id, video);
+  }
+
+  return [...seen.values()].sort(
+    (a, b) => b.views - a.views || (a.daysAgo || 30) - (b.daysAgo || 30),
+  );
 }

@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { translate } from '../i18n/index.js';
+import { getFile } from '../services/media/idb.js';
 
 const STORAGE_KEY = 'metatube.state.v1';
 
@@ -9,6 +10,9 @@ const defaultSettings = {
   formFeed: true,
   persistSearchResults: true,
   autoWatchLater: true,
+  nickname: '',
+  avatarFileId: null,
+  avatarColor: '#ff2d55',
 };
 
 const MAX_HISTORY = 100;
@@ -56,6 +60,11 @@ export function AppProvider({ children }) {
 
   /** Мягкая смена одной настройки. */
   const updateSettings = useCallback((patch) => {
+    setState((s) => ({ ...s, settings: { ...s.settings, ...patch } }));
+  }, []);
+
+  /** Смена полей профиля (ник, аватар). */
+  const updateProfile = useCallback((patch) => {
     setState((s) => ({ ...s, settings: { ...s.settings, ...patch } }));
   }, []);
 
@@ -171,6 +180,7 @@ export function AppProvider({ children }) {
       settings,
       t,
       updateSettings,
+      updateProfile,
       watchHistory,
       addWatchHistory,
       removeWatchHistory,
@@ -192,6 +202,7 @@ export function AppProvider({ children }) {
       settings,
       t,
       updateSettings,
+      updateProfile,
       watchHistory,
       addWatchHistory,
       removeWatchHistory,
@@ -212,6 +223,41 @@ export function AppProvider({ children }) {
   );
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
+}
+
+/**
+ * Загружает аватар-URL: если загружен файл (blob в IndexedDB),
+ * формирует object-URL, иначе — локальный SVG-подстановку
+ * с буквой ника на цвете.
+ */
+export function useAvatarUrl() {
+  const { settings } = useAppContext();
+  const [url, setUrl] = useState(null);
+
+  useEffect(() => {
+    let revoked = false;
+    let created = null;
+
+    if (!settings.avatarFileId) {
+      setUrl(null);
+      return;
+    }
+
+    getFile(settings.avatarFileId)
+      .then((blob) => {
+        if (revoked || !blob) return;
+        created = URL.createObjectURL(blob);
+        setUrl(created);
+      })
+      .catch(() => {});
+
+    return () => {
+      revoked = true;
+      if (created) URL.revokeObjectURL(created);
+    };
+  }, [settings.avatarFileId]);
+
+  return url;
 }
 
 export function useAppContext() {

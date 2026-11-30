@@ -547,6 +547,24 @@
   white-space: nowrap;
 }
 
+.nowplaying__sound {
+  position: absolute;
+  bottom: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.85);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+
+.nowplaying__sound:hover {
+  background: var(--accent);
+}
+
 /* ============================================================
    Адаптивность
    ============================================================ */

@@ -1158,6 +1158,23 @@ input {
   padding: 1px 8px;
 }
 
+.feed-section__title--rec svg {
+  color: var(--accent);
+}
+
+.feed__sentinel {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 28px 0 8px;
+  min-height: 56px;
+}
+
+.feed__more {
+  color: var(--text-faint);
+  font-size: 13px;
+}
+
 /* ============================================================
    Дополнения для карточек
    ============================================================ */
@@ -1277,4 +1294,322 @@ input {
   to {
     transform: rotate(360deg);
   }
+}
+
+/* ============================================================
+   Аватар
+   ============================================================ */
+
+.avatar {
+  border-radius: 50%;
+  object-fit: cover;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-weight: 700;
+  color: #fff;
+  user-select: none;
+}
+
+.avatar--placeholder {
+  background: var(--accent);
+  text-transform: uppercase;
+}
+
+/* ============================================================
+   Профиль
+   ============================================================ */
+
+.profile__header {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 24px;
+  background: var(--bg-elev);
+  border-radius: var(--radius);
+  margin-bottom: 32px;
+}
+
+.profile__avatar-btn {
+  border-radius: 50%;
+  padding: 3px;
+  border: 2px solid transparent;
+  transition: border-color 0.15s;
+}
+
+.profile__avatar-btn:hover {
+  border-color: var(--accent);
+}
+
+.profile__id {
+  min-width: 0;
+}
+
+.profile__name {
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 6px;
+  word-break: break-word;
+}
+
+.profile__settings-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-dim);
+  font-size: 13px;
+  padding: 4px 10px;
+  border-radius: 14px;
+}
+
+.profile__settings-link:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+.profile__section {
+  margin-bottom: 36px;
+}
+
+.profile__section-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 17px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+.profile__section-title svg {
+  color: var(--accent);
+}
+
+.profile__clear {
+  margin-top: 16px;
+}
+
+/* ============================================================
+   Skill-бары истории просмотров
+   ============================================================ */
+
+.skillbars {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.skillbar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.skillbar:hover {
+  background: var(--bg-hover);
+}
+
+.skillbar__info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.skillbar__title {
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.skillbar__meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-faint);
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.skillbar__bar {
+  position: relative;
+  width: 140px;
+  max-width: 32vw;
+  height: 8px;
+  background: var(--bg-active);
+  border-radius: 4px;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.skillbar__fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 4px;
+}
+
+.skillbar__pct {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 10px;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.skillbar__remove {
+  opacity: 0;
+  width: 30px;
+  height: 30px;
+}
+
+.skillbar:hover .skillbar__remove {
+  opacity: 1;
+}
+
+/* ============================================================
+   Модалка настроек
+   ============================================================ */
+
+.modal__overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 24px 16px;
+  z-index: 200;
+  overflow-y: auto;
+}
+
+.modal {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  background: var(--bg-elev);
+  border-radius: 16px;
+  padding: 32px 28px;
+  margin: auto;
+}
+
+.modal__close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: var(--text-dim);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal__close:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+.modal__title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 28px;
+}
+
+.modal__profile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 28px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--bg-active);
+}
+
+.modal__avatar-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.modal__avatar-btn {
+  font-size: 13px;
+}
+
+.modal__nickname {
+  width: 100%;
+}
+
+.modal__label {
+  display: block;
+  font-size: 12px;
+  color: var(--text-faint);
+  margin-bottom: 8px;
+  text-align: center;
+}
+
+.modal__nickname-row {
+  display: flex;
+  gap: 10px;
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+.modal__avatar-colors {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.avatar-color {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+}
+
+.avatar-color--active {
+  border-color: #fff;
+}
+
+/* ============================================================
+   Звук заблокирован (iOS)
+   ============================================================ */
+
+.player__sound-badge {
+  position: absolute;
+  left: 50%;
+  bottom: 80px;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.8);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: 20px;
+  white-space: nowrap;
+  z-index: 5;
+}
+
+.player__sound-badge:hover {
+  background: var(--accent);
+}
+
+.empty--compact {
+  padding: 40px 24px;
 }

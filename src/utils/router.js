@@ -22,9 +22,9 @@ export function parseHash(hash) {
   if (path.startsWith('/search')) return { name: 'search', params };
   if (path.startsWith('/watch')) return { name: 'watch', params };
   if (path.startsWith('/history')) return { name: 'history', params };
-  if (path.startsWith('/watchlater')) return { name: 'watchlater', params };
+  if (path.startsWith('/watchlater')) return { name: 'profile', params };
+  if (path.startsWith('/profile')) return { name: 'profile', params };
   if (path.startsWith('/player')) return { name: 'player', params };
-  if (path.startsWith('/settings')) return { name: 'settings', params };
   return { name: 'feed', params };
 }
 
@@ -37,6 +37,19 @@ export function buildUrl(path, params = {}) {
 
 export function navigate(path, params) {
   window.location.hash = buildUrl(path, params);
+}
+
+/**
+ * Назад: используется кнопкой «назад» на странице просмотра.
+ * Возвращает на предыдущую страницу (например, к результатам поиска),
+ * а если зеркала нет — на ленту.
+ */
+export function goBack() {
+  if (window.history.length > 1) {
+    window.history.back();
+  } else {
+    navigate('/feed');
+  }
 }
 
 export function useHashRoute() {

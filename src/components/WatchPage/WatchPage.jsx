@@ -6,7 +6,7 @@ import { findVideoAnywhere } from '../../services/catalog.js';
 import { getRecommendations } from '../../services/recommendations.js';
 import { resolvePlayback } from '../../services/search.js';
 import { formatViews, timeAgo } from '../../utils/format.js';
-import { navigate } from '../../utils/router.js';
+import { goBack, navigate } from '../../utils/router.js';
 import VideoPlayer from '../player/VideoPlayer.jsx';
 import ProviderBadge from '../common/ProviderBadge.jsx';
 import { getProvider } from '../../services/providers/index.js';
@@ -102,7 +102,7 @@ export default function WatchPage({ videoId }) {
 
   return (
     <div className="page page--watch">
-      <button type="button" className="btn btn--ghost watch__back" onClick={() => navigate('/feed')}>
+      <button type="button" className="btn btn--ghost watch__back" onClick={goBack}>
         <ArrowLeft size={18} /> {t('watch.back')}
       </button>
 

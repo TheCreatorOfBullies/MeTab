@@ -36,6 +36,13 @@ export function mockSearch(providerId, query) {
     .map(({ score, ...video }) => video);
 }
 
+/** Демо-лента для провайдера: весь каталог этого хостинга (по популярности). */
+export function mockBrowse(providerId) {
+  return videos
+    .filter((v) => v.provider === providerId)
+    .sort((a, b) => b.views - a.views || (a.daysAgo || 30) - (b.daysAgo || 30));
+}
+
 /** Адаптер ответа прокси в Video-контракт. */
 export function normalizeVideo(raw, providerId) {
   return {
